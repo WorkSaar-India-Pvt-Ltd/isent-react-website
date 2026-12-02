@@ -1,0 +1,38 @@
+name: Deploy to Main (SSH)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.ORDER_ISENT_ONLINE_MAIN_SSH_KEY  }}
+
+      - name: SSH deploy
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.ORDER_ISENT_ONLINE_MAIN_USER }}@${{ secrets.ORDER_ISENT_ONLINE_MAIN_HOST }} << 'EOF'
+            cd /home/isent-order/htdocs/order.isent.online
+
+            # Fetch latest changes
+            git fetch origin main
+            
+            # Reset to origin/main to avoid conflicts
+            git reset --hard origin/main
+            git clean -fdx --exclude=.env --exclude=vendor/ --exclude=storage/ --exclude=public/storage
+
+            # Install/update dependencies
+            npm install --omit=dev --legacy-peer-deps
+
+         
+          EOF
