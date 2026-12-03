@@ -22,17 +22,27 @@ jobs:
       - name: SSH deploy
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.ORDER_ISENT_ONLINE_MAIN_USER }}@${{ secrets.ORDER_ISENT_ONLINE_MAIN_HOST }} << 'EOF'
+            set -e
             cd /home/isent-order/htdocs/order.isent.online
 
             # Fetch latest changes
             git fetch origin main
             
-            # Reset to origin/main to avoid conflicts
+            # Reset to origin/main to avoid conflicts (keep .env, node_modules, and .next)
             git reset --hard origin/main
-            git clean -fdx --exclude=.env --exclude=vendor/ --exclude=storage/ --exclude=public/storage
+            git clean -fdx --exclude=.env --exclude=node_modules/ --exclude=.next/
 
             # Install/update dependencies
             npm install --omit=dev --legacy-peer-deps
 
-         
+            # Build production bundle (if build fails, script stops here so live site stays up)
+            npm run build
+
+            # Restart existing PM2 process or start if missing
+            if pm2 describe order.isent.online > /dev/null 2>&1; then
+              pm2 restart order.isent.online
+            else
+              pm2 start npm --name order.isent.online -- start -- -p 3012
+            fi
+            pm2 save
           EOF
