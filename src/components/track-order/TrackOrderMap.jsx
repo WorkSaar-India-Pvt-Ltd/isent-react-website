@@ -1,8 +1,9 @@
 import React, {useEffect} from "react";
-import { Stack } from "@mui/system";
+import { Stack, Box } from "@mui/system";
 import MapComponent from "components/Map/location-view/MapComponent";
 import { IconButton } from "@mui/material";
 import GpsFixedIcon from "@mui/icons-material/GpsFixed";
+import OrderFloatingTimer from "./OrderFloatingTimer";
 
 const TrackOrderMap = ({
   trackOrderData,
@@ -51,6 +52,21 @@ const TrackOrderMap = ({
         deliveryMan={trackOrderData?.delivery_man}
         receiver={trackOrderData?.delivery_address}
       />
+
+      <Box
+        sx={{
+          position: "absolute",
+          top: 16,
+          left: 0,
+          right: 0,
+          display: "flex",
+          justifyContent: "center",
+          zIndex: 10,
+          pointerEvents: "none",
+        }}
+      >
+        <OrderFloatingTimer order={trackOrderData} />
+      </Box>
 
     </Stack>
   );
