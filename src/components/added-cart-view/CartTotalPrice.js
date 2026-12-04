@@ -2,7 +2,7 @@ import React from "react";
 import { CustomStackFullWidth } from "../../styled-components/CustomStyles.style";
 import { Typography } from "@mui/material";
 import { t } from "i18next";
-import { getAmountWithSign } from "../../helper-functions/CardHelpers";
+import { getAmountWithSign, roundTo50OrNextInt } from "../../helper-functions/CardHelpers";
 import { cartItemsTotalAmount } from "../../utils/CustomFunctions";
 
 const CartTotalPrice = ({ cartList }) => {
@@ -17,7 +17,7 @@ const CartTotalPrice = ({ cartList }) => {
           {t("Subtotal")}
         </Typography>
         <Typography fontSize="15px" fontWeight="700">
-          {getAmountWithSign(cartItemsTotalAmount(cartList))}
+          {getAmountWithSign(roundTo50OrNextInt(cartItemsTotalAmount(cartList)))}
         </Typography>
       </CustomStackFullWidth>
     </>

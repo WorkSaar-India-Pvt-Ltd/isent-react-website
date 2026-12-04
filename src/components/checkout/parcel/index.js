@@ -48,6 +48,7 @@ import { DeliveryCaption } from "../CheckOut.style";
 import {
   getAmountWithSign,
   getReferDiscount,
+  roundTo50OrNextInt,
 } from "helper-functions/CardHelpers";
 import CustomDivider from "../../CustomDivider";
 import CustomPageBreadCrumb from "components/common/CustomPageBreadCrumb";
@@ -418,7 +419,7 @@ const ParcelCheckout = () => {
   const orderMutationObject = {
     ...address,
     cart: [],
-    order_amount: effectiveParcelDeliveryFee + Number(deliveryTip),
+    order_amount: roundTo50OrNextInt(effectiveParcelDeliveryFee + Number(deliveryTip)),
     order_type: "parcel",
     payment_method: isDigital,
     distance: tempDistance,
@@ -723,11 +724,11 @@ const ParcelCheckout = () => {
           >
             <OfflineForm
               offlinePaymentOptions={offlinePaymentOptions}
-              total_order_amount={
+              total_order_amount={roundTo50OrNextInt(
                 effectiveParcelDeliveryFee +
-                parseFloat(deliveryTip) +
-                configData?.additional_charge
-              }
+                  parseFloat(deliveryTip) +
+                  (configData?.additional_charge || 0)
+              )}
               placeOrder={orderPlace}
               offlinePaymentLoading={offlinePaymentLoading || isLoading}
               handleOffineOrder={handleOffineOrder}
@@ -1069,12 +1070,14 @@ const ParcelCheckout = () => {
                           color="text.primary"
                         >
                           {getAmountWithSign(
-                            effectiveParcelDeliveryFee +
-                              Number(deliveryTip) +
-                              taxData?.tax_amount +
-                              (configData?.additional_charge
-                                ? configData?.additional_charge
-                                : 0)
+                            roundTo50OrNextInt(
+                              effectiveParcelDeliveryFee +
+                                Number(deliveryTip) +
+                                (taxData?.tax_amount || 0) +
+                                (configData?.additional_charge
+                                  ? configData?.additional_charge
+                                  : 0)
+                            )
                           )}
                         </Typography>
                       </Stack>

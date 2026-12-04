@@ -13,6 +13,7 @@ import { Box, alpha } from "@mui/system";
 import {
   getAmountWithSign,
   getReferDiscount,
+  roundTo50OrNextInt,
 } from "helper-functions/CardHelpers";
 import { getGuestId, getToken } from "helper-functions/getToken";
 import React, { useEffect, useState } from "react";
@@ -474,6 +475,7 @@ const OrderCalculation = (props) => {
       totalAmount = Number(totalAmount) - proOrderDiscountAmount;
     }
 
+    totalAmount = roundTo50OrNextInt(totalAmount);
     setPayableAmount(totalAmount);
     dispatch(setTotalAmount(totalAmount));
     return totalAmount;
@@ -484,7 +486,7 @@ const OrderCalculation = (props) => {
   const discountedPrice = getProductDiscount(cartList, storeData, diffDiscount);
   const totalAmountAfterPartial = handleOrderAmount() - walletBalance;
   const finalTotalAmount = profileInfo?.is_valid_for_discount
-    ? handleOrderAmount() - referDiscount
+    ? roundTo50OrNextInt(handleOrderAmount() - referDiscount)
     : handleOrderAmount();
 
   const text1 = t("After completing the order, you will receive a");

@@ -56,6 +56,29 @@ export const getAmountWithSign = (amount, needDecimal = true) => {
   return direction === "left" ? `${symbol}${formattedAmount}` : `${formattedAmount}${symbol}`;
 };
 
+/**
+ * Round an amount up to the nearest .50 or next whole integer.
+ * Matches Flutter's PriceConverter.roundTo50OrNextInt and backend Helpers::round_to_50_or_next_int.
+ *
+ * @param {number|string|null|undefined} amount
+ * @returns {number}
+ */
+export const roundTo50OrNextInt = (amount) => {
+  const num = Number(amount);
+  if (amount == null || Number.isNaN(num)) return 0;
+
+  const floor = Math.floor(num);
+  const fraction = num - floor;
+
+  if (fraction <= 1e-7) {
+    return floor;
+  } else if (fraction <= 0.5 + 1e-7) {
+    return floor + 0.5;
+  } else {
+    return floor + 1.0;
+  }
+};
+
 
 export const getDiscountedAmount = (
   price,
