@@ -1,0 +1,48 @@
+name: Deploy to Production (SSH)
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.ISENT_ONLINE_MAIN_SSH_KEY  }}
+
+      - name: SSH deploy
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.ISENT_ONLINE_MAIN_USER }}@${{ secrets.ISENT_ONLINE_MAIN_HOST }} << 'EOF'
+            set -e
+            cd /home/isent/htdocs/isent.online
+
+            # Fetch latest changes
+            git fetch origin production
+            
+            # Reset to origin/production to avoid conflicts (keep .env, node_modules, and .next)
+            git reset --hard origin/production
+            git clean -fdx --exclude=.env --exclude=.env.production --exclude=.well-known/ --exclude=node_modules/ --exclude=.next/
+
+            # Install/update dependencies
+            npm install --omit=dev --legacy-peer-deps
+
+            # Build production bundle (if build fails, script stops here so live site stays up)
+            npm run build
+
+            # Restart existing PM2 process or start if missing
+            if pm2 describe isent.online > /dev/null 2>&1; then
+              pm2 restart isent.online
+            else
+              pm2 start npm --name isent.online -- start -- -p 4000
+            fi
+            pm2 save
+          EOF
